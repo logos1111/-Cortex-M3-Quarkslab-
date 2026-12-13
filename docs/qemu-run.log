@@ -1,0 +1,38 @@
+
+
+==========================================================
+ MPS2-AN385 bare-metal environment probe (Cortex-M3)
+ no vendor SDK / HAL / IDE / RTOS / semihosting
+==========================================================
+[BOOT]  MSP=0x203fffe0  _estack=0x20400000  VTOR=0x00000000
+[CPU ]  CPUID=0x410fc231  implementer=0x41 variant=0x0 part=0xc23 revision=0x1
+[BOARD] SCC_ID=0x41043850  SCC_AID=0x00200008  SCC_CFG4=0x00000002
+[BOARD] MPU_TYPE=0x00000800 (DREGION=8)
+[BOOT]  .data probe=0xa5c3e10f (expect 0xa5c3e10f)  .bss probe=0x00000000 (expect 0)
+----------------------------------------------------------
+
+[CHECK 1] SysTick reference clock / calibration
+  SYST_CSR (raw)          = 0x00000000
+  SYST_CALIB              = 0x0000270f  (NOREF=0 SKEW=0 TENMS=9999)
+  SYST_CSR after write 0  = 0x00000000
+  CLKSOURCE writable      = yes
+  => EMULATOR (QEMU's 1 MHz refclk fingerprint)
+
+[CHECK 2] CoreSight debug units (DWT / FPB)
+  DWT_CTRL (0xE0001000)   = 0x00000000
+  FPB_CTRL (0xE0002000)   = 0x00000000
+  expected on real M3     DWT_CTRL=0x40000000, FPB_CTRL!=0
+  => EMULATOR (debug units are RAZ/WI)
+
+[CHECK 3] Ethernet controller identity (0x40200050 ID_REV)
+  ID_REV                  = 0x01180001  (chip ID 0x0118)
+  BYTE_TEST               = 0x87654321
+  expected on real MPS2   0x92200000 (LAN9220)
+  => EMULATOR (QEMU models LAN9118 instead)
+
+[SUMMARY] emulator=3 real=0 unknown=0
+==========================================================
+[VERDICT] EMULATOR: QEMU mps2-an385 model detected.
+          All raw values match QEMU's device models, not silicon.
+==========================================================
+[DONE] requesting SYSRESETREQ (QEMU runs with -no-reboot)
